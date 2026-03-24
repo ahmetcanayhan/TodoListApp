@@ -1,10 +1,138 @@
-﻿@page
+﻿@*
+ @page
 @model IndexModel
 @{
     ViewData["Title"] = "Home page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h1 class="display-4 text-center">Yapılacaklar Listesi</h1>
+<form asp-page="index" method="post" asp-page-handler="@(Model.SelectedTodo!= null? "Edit" : "")">
+    @if (Model.SelectedTodo != null)
+    {
+        <input type ="hidden" value="@Model.SelectedTodo.Id" name="id" />
+    }
+    <textarea name="Content" class="form-control" placeholder="Görev İçeriği...">@Model.SelectedTodo?.Content</textarea>
+    <hr />
+    <button type="submit" class="btn btn-primary">Ekle/Güncelle</button>
+</form>
+<hr />
+<ul>
+    @foreach (var todo in Model.Todos)
+    {
+        <li>
+            <h5>@(todo.Done ? "✔" : "❌")@todo.Content</h5>
+            <form method="post" asp-page-handler="ToggleDone" asp-route-id="@todo.Id">
+                <button type="submit" class="btn btn-outline-dark btn-sm">
+                    @(todo.Done ? "Geri Al" : "Tamamla")
+                </button>
+            </form>
+            <form method="post" asp-page-handler="Delete" asp-route-id="@todo.Id" onsubmit="return confirm( 'Silmek istediğinize emin misiniz?' );">
+                <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+            </form>
+            <a asp-page-handler="Edit" asp-page="index" asp-route-id="@todo.Id" class="btn btn-secondary">🖋</a>
+        </li>
+    }
+</ul>
+
+*@
+
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="container py-5" style="max-width: 640px;">
+
+    <div class="text-center mb-4">
+        <h1 class="fw-bold fs-3">Yapılacaklar Listesi</h1>
+        <p class="text-muted small">Görevlerini ekle, düzenle ve takip et.</p>
+    </div>
+
+    <div class="card border mb-4 shadow-sm">
+        <div class="card-body">
+            <form asp-page="index" method="post"
+                  asp-page-handler="@(Model.SelectedTodo != null ? "Edit" : "")">
+                @if (Model.SelectedTodo != null)
+                {
+                    <input type="hidden" value="@Model.SelectedTodo.Id" name="id" />
+                }
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-muted small text-uppercase ls-1">
+                        @(Model.SelectedTodo != null ? "Görevi Düzenle" : "Yeni Görev")
+                    </label>
+                    <textarea name="Content"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Görev içeriğini buraya yaz...">@Model.SelectedTodo?.Content</textarea>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-dark">
+                        @(Model.SelectedTodo != null ? "✏️ Güncelle" : "＋ Ekle")
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (!Model.Todos.Any())
+    {
+        <div class="text-center text-muted py-5">
+            <p class="mb-0">Henüz görev yok. İlk görevi ekle!</p>
+        </div>
+    }
+
+    <ul class="list-unstyled d-flex flex-column gap-2">
+        @foreach (var todo in Model.Todos)
+        {
+            <li class="card border @(todo.Done ? "opacity-75" : "")">
+                <div class="card-body d-flex align-items-start gap-3 py-3">
+
+                    <span class="mt-1 fs-5">
+                        @(todo.Done ? "✅" : "⬜")
+                    </span>
+
+                    <div class="flex-grow-1">
+                        <p class="mb-0 @(todo.Done ? "text-decoration-line-through text-muted" : "fw-semibold")">
+                            @todo.Content
+                        </p>
+                    </div>
+
+                    <div class="d-flex gap-2 flex-shrink-0">
+
+                        <form method="post"
+                              asp-page-handler="ToggleDone"
+                              asp-route-id="@todo.Id"
+                              class="m-0">
+                            <button type="submit"
+                                    class="btn btn-sm @(todo.Done ? "btn-outline-secondary" : "btn-outline-success")"
+                                    title="@(todo.Done ? "Geri Al" : "Tamamla")">
+                                @(todo.Done ? "↩" : "✓")
+                            </button>
+                        </form>
+
+                        <a asp-page="index"
+                           asp-page-handler="Edit"
+                           asp-route-id="@todo.Id"
+                           class="btn btn-sm btn-outline-primary"
+                           title="Düzenle">✏</a>
+
+                        <form method="post"
+                              asp-page-handler="Delete"
+                              asp-route-id="@todo.Id"
+                              class="m-0"
+                              onsubmit="return confirm('Bu görevi silmek istediğinize emin misiniz?');">
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger"
+                                    title="Sil">
+                                ✕
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+            </li>
+        }
+    </ul>
+
 </div>

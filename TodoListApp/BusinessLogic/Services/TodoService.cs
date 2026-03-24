@@ -1,5 +1,6 @@
 ﻿using TodoListApp.BusinessLogic.DTOs;
 using TodoListApp.Data;
+using TodoListApp.Data.Entities;
 
 namespace TodoListApp.BusinessLogic.Services
 {
@@ -17,6 +18,7 @@ namespace TodoListApp.BusinessLogic.Services
             if (todo != null)
             {
                 await unitOfWork.TodoRepository.DeleteAsync(todo);
+                await unitOfWork.CommitAsync();
             }
         }
 
@@ -48,19 +50,33 @@ namespace TodoListApp.BusinessLogic.Services
             return null;
         }
 
-        public Task NewAsync(string content)
+        public async Task NewAsync(string content)
         {
-            throw new NotImplementedException();
+            Todo todo = new Todo {  Content = content };
+            await unitOfWork.TodoRepository.CreateAsync(todo);
+            await unitOfWork.CommitAsync();
         }
 
-        public Task ToggleAsync(int id)
+        public async Task ToggleAsync(int id)
         {
-            throw new NotImplementedException();
+            var todo = await unitOfWork.TodoRepository.FindByIdAsync(id);
+            if (todo  != null)
+            {
+                todo.Done = !todo.Done;
+                await unitOfWork.TodoRepository.UpdateAsync(todo);
+                await unitOfWork.CommitAsync();
+            }
         }
 
-        public Task UpdateAsync(string content)
+        public async Task UpdateAsync(int id, string content)
         {
-            throw new NotImplementedException();
+            var todo = await unitOfWork.TodoRepository.FindByIdAsync(id);
+            if (todo != null)
+            {
+                todo.Content = content;
+                await unitOfWork.TodoRepository.UpdateAsync(todo);
+                await unitOfWork.CommitAsync();
+            }
         }
     }
 }
